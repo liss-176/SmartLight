@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <stdbool.h>
 
@@ -31,9 +30,6 @@
 // Variable compartida con la interrupcion
 static volatile bool botonPulsado = false;
 
-// Indica si estamos en modo manual
-bool modoManual = false;
-
 // Array con los colores del LED RGB
 int colores[6][3] = {
     {0, 0, 1023},       // Azul
@@ -63,19 +59,10 @@ void poner_color(int rojo, int verde, int azul)
 // Funcion para cambiar al siguiente color
 void cambiar_color()
 {
-    poner_color(
-        colores[posicionColor][0],
-        colores[posicionColor][1],
-        colores[posicionColor][2]
-    );
-
     posicionColor++;
 
     if (posicionColor == 6) {
         posicionColor = 0;
-        modoManual = false;
-
-        printf("Modo automatico activado\n");
     }
 }
 
@@ -181,8 +168,6 @@ void app_main(void)
 
             cambiar_color();
 
-            modoManual = true;
-
             printf("Boton BOOT pulsado\n");
 
             // Esperar para evitar rebotes
@@ -201,19 +186,20 @@ void app_main(void)
             &lectura
         );
 
-        // Control automatico de iluminacion
-        if (modoManual == false) {
+        // Calcular porcentaje de intensidad (entre 0.0 y 1.0)
+        float intensidad = (float)lectura / 4095.0;
 
-            if (lectura < UMBRAL_BAJO) {
-                poner_color(1023, 0, 0);
-            }
-            else if (lectura < UMBRAL_ALTO) {
-                poner_color(1023, 1023, 0);
-            }
-            else {
-                poner_color(0, 1023, 0);
-            }
-        }
+        // Aplicar intensidad al color seleccionado
+        const int *colorActual = colores[posicionColor];
+
+        intensidad = 1-intensidad;
+
+        poner_color(
+            colorActual[0] * intensidad,
+            colorActual[1] * intensidad,
+            colorActual[2] * intensidad
+        );
+
 
         vTaskDelay(pdMS_TO_TICKS(10));
     }
