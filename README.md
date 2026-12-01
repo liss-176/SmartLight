@@ -1,17 +1,17 @@
 #SmartLight
 ## 1. Descripción del proyecto
-SmartLight es un sistema de iluminación inteligente. Su objetivo es cambiar un RGB dependiendo de la luminosidad medida con un sensor LDR y poder modificar el color del RGB con un botón tmabien.
+SmartLight es un sistema de iluminación inteligente cuyo objetivo es regular la intensidad de un LED RGB en función de la luminosidad ambiental medida mediante un sensor LDR. Además, permite cambiar el color del LED RGB mediante la pulsación de un botón.
 
-El proyecto está desarrollado utilizando ESP-IDF y se ha probado mediante el simulador Wokwi y de manera físcia.
+El proyecto está desarrollado utilizando ESP-IDF y se ha probado mediante el simulador Wokwi y de manera física.
 
 ## 2. Hardware utilizado
 
 | Componente | Función |
 |---|---|
 | ESP32-S3 | Unidad de control |
-| Sensor LDR | Medir de la luminosidad |
-| LED RGB | Representar de la iluminación |
-| Pulsador | Cambiar manualmente de color |
+| Sensor LDR | Medir la luminosidad |
+| LED RGB | Representar la iluminación |
+| Pulsador | Cambiar de color |
 | Resistencias de 220 Ω | Limitar de corriente del LED |
 
 ## 4. Conexiones
@@ -22,24 +22,26 @@ El proyecto está desarrollado utilizando ESP-IDF y se ha probado mediante el si
 | Canal rojo del LED RGB | GPIO 5 |
 | Canal verde del LED RGB | GPIO 6 |
 | Canal azul del LED RGB | GPIO 7 |
-| Pulsador | GPIO 0 |
+| Pulsador BOOT | GPIO 0 |
 
 ## 5. Funcionamiento
 
-El sistema dispone de dos modos de funcionamiento:
+El sistema permite seleccionar manualmente el color del LED RGB mediante un pulsador y regula automáticamente su intensidad en función de la luminosidad detectada por el sensor LDR.
 
-Modo automático: El sensor LDR obtiene lecturas de luminosidad mediante el ADC. Dependiendo del valor medido, el sistema selecciona uno de los colores:
-- Rojo: luminosidad baja
-- Amarillo: luminosidad intermedia
-- Verde: luminosidad alta
-
-Modo manual: Al pulsar el botón (boot), se activa el cambio manual de color:
+Selección manual del color:
+Cada vez que se pulsa el botón BOOT, se avanza al siguiente color de una secuencia de seis colores:
 - Azul
-- Rosa
+- Magenta
 - Cian
 - Morado
 - Naranja
 - Blanco
+Al completar la secuencia, se vuelve al primer color.
+
+Regulación automática de la intensidad:
+El valor del sensor LDR se transforma a un factor de intensidad entre 0 y 1. Este valor después se le aplica al color seleccionado en ese momento.
+De esta manera, el sistema mantiene el color seleccionado y modifica su brillo en función de la luminosidad del sensor LDR.
+
 
 ## 7. Librerías utilizadas
 
